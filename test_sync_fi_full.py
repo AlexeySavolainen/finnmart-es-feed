@@ -94,6 +94,9 @@ class FinlandFullFeedTests(unittest.TestCase):
             query,
         )
 
+    def test_finland_bulk_query_requests_grouped_jsonl(self):
+        self.assertIn("groupObjects: true", feed.FI_BULK_RUN_MUTATION)
+
     def test_product_level_label_is_not_used(self):
         product = self.sample_product()
         product["customLabel1"] = {"value": "WRONG-PRODUCT-LABEL"}

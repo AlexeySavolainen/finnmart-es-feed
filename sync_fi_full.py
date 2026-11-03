@@ -24,7 +24,6 @@ from pathlib import Path
 
 from sync_feed import (
     G,
-    BULK_RUN_MUTATION,
     BULK_STATUS_QUERY,
     Shopify,
     atomic_write,
@@ -58,6 +57,17 @@ GMC_EXCLUSION_TAGS = {"gmc_exclude_nudity"}
 MINIMUM_PRODUCTS = 100_000
 MAX_FAILURE_RATE = Decimal("0.02")
 USER_AGENT = "VuodevaatteetFinlandFeed/1.0"
+
+# The streaming parser emits a product as soon as the next root product starts,
+# so its media and variants must be adjacent to their parent in Shopify's JSONL.
+# Admin API 2026-07 defaults groupObjects to false; request the grouped format
+# explicitly instead of relying on the historical default.
+FI_BULK_RUN_MUTATION = """mutation RunFinlandFeedBulkQuery($query: String!) {
+  bulkOperationRunQuery(query: $query, groupObjects: true) {
+    bulkOperation { id status }
+    userErrors { field message }
+  }
+}"""
 
 PRODUCT_META_ALIASES = {
     "googleProductCategory": "google_product_category",
@@ -138,7 +148,7 @@ def bulk_query_document() -> str:
 
 
 def run_bulk_query(api: Shopify) -> dict:
-    payload = api.call(BULK_RUN_MUTATION, {"query": bulk_query_document()})
+    payload = api.call(FI_BULK_RUN_MUTATION, {"query": bulk_query_document()})
     result = payload["bulkOperationRunQuery"]
     if result.get("userErrors"):
         raise RuntimeError("Shopify rejected FI bulk query: " + json.dumps(result["userErrors"]))
