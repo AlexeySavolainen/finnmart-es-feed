@@ -64,7 +64,7 @@ parent Shopify product.
 
 Full Finland production candidate (all active and published Shopify products):
 
-`/vuodevaatteet-fi-production-candidate.xml`
+`/vuodevaatteet-fi-production-candidate.xml.gz`
 
 Full field-coverage and validation report:
 

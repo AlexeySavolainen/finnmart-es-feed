@@ -76,10 +76,18 @@ jobs:
         run: |
           mkdir preserved
           tar -xf previous/artifact.tar -C preserved
-          for filename in vuodevaatteet-fi-pilot.xml vuodevaatteet-fi-pilot-summary.json vuodevaatteet-fi-production-candidate.xml vuodevaatteet-fi-production-candidate-summary.json vuodevaatteet-fi-openai-ads-test.csv.gz vuodevaatteet-fi-openai-ads-test-summary.json; do
+          for filename in vuodevaatteet-fi-pilot.xml vuodevaatteet-fi-pilot-summary.json vuodevaatteet-fi-production-candidate-summary.json vuodevaatteet-fi-openai-ads-test.csv.gz vuodevaatteet-fi-openai-ads-test-summary.json; do
             cp "preserved/$filename" "public/$filename"
             cmp "preserved/$filename" "public/$filename"
           done
+          production=vuodevaatteet-fi-production-candidate.xml
+          if [[ -f "preserved/$production.gz" ]]; then
+            production="$production.gz"
+          fi
+          cp "preserved/$production" "public/$production"
+          cmp "preserved/$production" "public/$production"
+      - name: Compress Finland production XML for publication
+        run: bash package-fi-feed.sh public
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

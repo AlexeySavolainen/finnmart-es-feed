@@ -54,6 +54,8 @@ jobs:
         run: python sync_fi_full.py
       - name: Build the 100-item Finland OpenAI Ads pilot feed
         run: python build_openai_ads_feed.py --limit 100
+      - name: Compress Finland production XML for publication
+        run: bash package-fi-feed.sh public
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

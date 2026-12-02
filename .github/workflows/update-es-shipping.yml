@@ -52,6 +52,8 @@ jobs:
           else
             python update_es_shipping.py preserved "$SHIPPING_COUNTRY"
           fi
+      - name: Package Finland production XML for publication
+        run: bash package-fi-feed.sh preserved
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
