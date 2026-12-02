@@ -105,6 +105,18 @@ class FinlandFullFeedTests(unittest.TestCase):
         item = feed.build_item(product, variant, feed.empty_report())
         self.assertIsNone(item.find(f"{{{feed.G}}}custom_label_1"))
 
+    def test_dreamlove_variant_label_overrides_adult_value(self):
+        product = self.sample_product()
+        product["adultMeta"] = {"value": "no"}
+        variant = self.sample_variant()
+        variant["customLabel0"] = {"value": " DreamLove "}
+        item = feed.build_item(product, variant, feed.empty_report())
+        self.assertEqual([node.text for node in item.findall(f"{{{feed.G}}}adult")], ["yes"])
+
+        variant["customLabel0"] = {"value": "Other"}
+        item = feed.build_item(product, variant, feed.empty_report())
+        self.assertEqual(item.findtext(f"{{{feed.G}}}adult"), "no")
+
     def test_supplier_classification(self):
         self.assertEqual(feed.supplier_from_tags(["Nova Engel"]), "NovaEngel")
         self.assertEqual(feed.supplier_from_tags(["New Royal Textile"]), "Royal Textile")

@@ -304,6 +304,8 @@ def build_item(product: dict, variant: dict, report: dict) -> ET.Element:
 
     add_option_fields(item, variant, metafields)
     labels = variant_google_labels(variant)
+    if labels.get("custom_label_0", "").casefold() == "dreamlove":
+        metafields["adult"] = "yes"
     for key in LABEL_KEYS:
         value = labels.get(key)
         if value:
@@ -433,11 +435,17 @@ def stream_bulk_to_xml(url: str, xml_path: Path, report: dict) -> None:
 def validate_xml(path: Path, expected_items: int) -> dict:
     ids: set[str] = set()
     count = 0
+    dreamlove_adult_items = 0
     required = {"id", "title", "description", "link", "image_link", "availability", "price"}
     for _, element in ET.iterparse(path, events=("end",)):
         if element.tag != "item":
             continue
         fields = {child_node.tag.rsplit("}", 1)[-1]: child_node.text for child_node in element}
+        if (fields.get("custom_label_0") or "").casefold() == "dreamlove":
+            adult_values = [node.text for node in element.findall(f"{{{G}}}adult")]
+            if adult_values != ["yes"]:
+                raise RuntimeError(f"Dreamlove offer {fields.get('id')} must have exactly one adult=yes")
+            dreamlove_adult_items += 1
         missing = required - {key for key, value in fields.items() if value}
         if missing:
             raise RuntimeError("Final FI item misses required fields: " + ",".join(sorted(missing)))
@@ -451,7 +459,11 @@ def validate_xml(path: Path, expected_items: int) -> dict:
         element.clear()
     if count != expected_items:
         raise RuntimeError(f"Final FI XML count mismatch: expected {expected_items}, parsed {count}")
-    return {"validated_items": count, "unique_ids": len(ids)}
+    return {
+        "validated_items": count,
+        "unique_ids": len(ids),
+        "dreamlove_adult_items": dreamlove_adult_items,
+    }
 
 
 def file_sha256(path: Path) -> str:
