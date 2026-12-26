@@ -24,30 +24,16 @@ jobs:
           python-version: "3.13"
       - name: Run Finland production feed tests
         run: python -m unittest -v test_sync_fi_full.py test_openai_ads_feed.py
-      - name: Find the latest complete feed artifact
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Restore and verify published international feeds and Finland pilot
         run: |
-          for run_id in $(gh run list --workflow sync-feed.yml --status success --limit 20 --json databaseId --jq '.[].databaseId'); do
-            artifact_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts" \
-              --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | head -n 1)
-            if [ -n "$artifact_id" ]; then
-              echo "Using github-pages artifact ${artifact_id} from run ${run_id}"
-              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+          set -euo pipefail
+          base=https://alexeysavolainen.github.io/finnmart-es-feed
+          for feed in finnmart-{es,ie,fr,pt,it} vuodevaatteet-fi-pilot; do
+            curl -fsSL --retry 3 "$base/$feed-summary.json" -o "public/$feed-summary.json"
+            curl -fsSL --retry 3 "$base/$feed.xml" -o "public/$feed.xml"
+            digest=$(jq -er '.xml_sha256 | select(test("^[a-f0-9]{64}$"))' "public/$feed-summary.json")
+            echo "$digest  public/$feed.xml" | sha256sum --check
           done
-          echo "No non-expired github-pages artifact was found in the latest successful full-feed runs" >&2
-          exit 1
-      - uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          run-id: ${{ steps.source.outputs.run_id }}
-          github-token: ${{ github.token }}
-          path: previous
-      - name: Restore the current published feed package
-        run: tar -xf previous/artifact.tar -C public
       - name: Synchronize only the complete Finland production feed
         env:
           SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
