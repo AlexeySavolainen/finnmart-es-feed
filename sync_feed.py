@@ -30,11 +30,9 @@ from pathlib import Path
 SHOP = "b38c32.myshopify.com"
 CLIENT_ID = "0fc0f57284e5eeae25fc823de9e0da2f"
 API_VERSION = "2026-07"
-CATALOG_ID = "gid://shopify/MarketCatalog/166288720196"
-CATALOG_TITLE = "Finnmart EU – NovaEngel + Royal Textile"
-MARKET_ID = "106799857988"
-MARKET_GID = f"gid://shopify/Market/{MARKET_ID}"
-PUBLICATION_ID = "gid://shopify/Publication/327947911492"
+CATALOG_ID = "gid://shopify/MarketCatalog/176899195204"
+CATALOG_TITLE = "Nova Engel + Royal Textile"
+PUBLICATION_ID = "gid://shopify/Publication/339274367300"
 STORE = "https://finnmart.eu"
 CURRENCY = "EUR"
 G = "http://base.google.com/ns/1.0"
@@ -44,6 +42,7 @@ ET.register_namespace("g", G)
 
 TARGETS = {
     "ES": {
+        "market_id": "109324960068",
         "locale": "es", "country": "ES", "name": "Spain",
         "handle_locale": "es",
         "path_prefix": "/es",
@@ -56,6 +55,7 @@ TARGETS = {
         "default_summary": "public/finnmart-es-summary.json",
     },
     "IE": {
+        "market_id": "109324632388",
         "locale": "en", "country": "IE", "name": "Ireland",
         "handle_locale": "en",
         # English is the default language of finnmart.eu, so Shopify serves it
@@ -75,6 +75,7 @@ TARGETS = {
         "default_summary": "public/finnmart-ie-summary.json",
     },
     "FR": {
+        "market_id": "109324337476",
         "locale": "fr", "country": "FR", "name": "France",
         # French content is published under the existing English market URLs.
         # Shopify therefore resolves /fr/ products with the English handle.
@@ -94,6 +95,7 @@ TARGETS = {
         "default_summary": "public/finnmart-fr-summary.json",
     },
     "PT": {
+        "market_id": "109324828996",
         "locale": "pt-PT", "country": "PT", "name": "Portugal",
         # European Portuguese is published at /pt-pt/ while product handles
         # remain aligned with the English market URLs.
@@ -109,6 +111,7 @@ TARGETS = {
         "default_summary": "public/finnmart-pt-summary.json",
     },
     "IT": {
+        "market_id": "109324665156",
         "locale": "it", "country": "IT", "name": "Italy",
         # Italian is published below /it/ while product handles remain aligned
         # with the English market URLs.
@@ -195,8 +198,9 @@ def configure_target(country: str) -> None:
     global SHIPPING_SERVICE, SHIPPING_MIN_DAYS, SHIPPING_MAX_DAYS, SHIPPING_BANDS
     global DEFAULT_OUT, DEFAULT_SUMMARY, USER_AGENT
     global CATALOG_QUERY, BULK_PRODUCT_FIELDS, BULK_PRODUCT_PROBE_FIELDS
-    global BULK_PRODUCT_PROBE_QUERY
+    global BULK_PRODUCT_PROBE_QUERY, MARKET_ID
     config = TARGETS[country]
+    MARKET_ID = config["market_id"]
     LOCALE = config["locale"]
     HANDLE_LOCALE = config["handle_locale"]
     COUNTRY = config["country"]
@@ -1060,7 +1064,7 @@ def diagnose(secret: str, workers: int, limit: int) -> dict:
 def bulk_probe(secret: str) -> dict:
     api = Shopify(secret)
     data = api.call(BULK_PRODUCT_PROBE_QUERY, {
-        "publicationId": "gid://shopify/Publication/327947911492",
+        "publicationId": PUBLICATION_ID,
     })
     products = data.get("publication", {}).get("includedProducts", {}).get("nodes", [])
     if len(products) != 1:

@@ -2,7 +2,7 @@
 
 Automated full-product feed for the Finnmart Spain market.
 
-- Exact Shopify Market catalog: `Finnmart EU – NovaEngel + Royal Textile`
+- Shared Shopify catalog for ES, IE, FR, PT and IT: `Nova Engel + Royal Textile`
 - NovaEngel and Royal Textile products only
 - ES, IE, FR, PT and IT include only variants with Shopify `inventoryQuantity > 0`
   and `availableForSale = true`, belonging to active Market products. Sold-out
@@ -98,13 +98,14 @@ production source under the same Finnish language and `FI` feed label.
 ## Full Market synchronization
 
 `sync_feed.py` reads only Shopify MarketCatalog
-`gid://shopify/MarketCatalog/166288720196`, requires the exact catalog title,
+`gid://shopify/MarketCatalog/176899195204`, requires the exact catalog title and
+publication `gid://shopify/Publication/339274367300`,
 allows only NovaEngel and Royal Textile tags, requires reviewed Spanish
 translations, and exports the exact catalog with Shopify Bulk GraphQL. It then
 validates unique Spanish offer IDs, localized landing pages, required fields,
 shipping details, supplier coverage, and safety thresholds before publishing.
 
-The scheduled GitHub Actions workflow builds the full Spain, Ireland, France and Portugal feeds
+The scheduled GitHub Actions workflow builds the Spain, Ireland, France, Portugal, Italy and Finland feeds
 daily and deploys the
 `public` directory to GitHub Pages without committing generated XML files to Git
 history. The required repository secret is `SHOPIFY_CLIENT_SECRET`.
